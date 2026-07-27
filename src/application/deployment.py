@@ -170,15 +170,72 @@ def generate_gradcam(
     )
 
     # Upsample heatmap to match the original image size
-    h, w = original_image.shape[:2]
+    orig_h, orig_w = original_image.shape[:2]
+    cam_h, cam_w = result.heatmap.shape[:2] # e.g. 224, 224
+
+    # Re-calculate the letterbox bounding box inside the square CAM space
+    scale = cam_w / max(orig_w, orig_h)
+    new_w = int(orig_w * scale)
+    new_h = int(orig_h * scale)
+
+    pad_left = (cam_w - new_w) // 2
+    pad_top = (cam_h - new_h) // 2
+
+    # Crop out the black padded areas so only the active note region remains
+    valid_cam = result.heatmap[pad_top : pad_top + new_h, pad_left : pad_left + new_w]
+
+    # Resize ONLY the valid note region back to original image dimensions
+    heatmap_resized = cv2.resize(
+        valid_cam, 
+        (orig_w, orig_h), 
+        interpolation=cv2.INTER_LINEAR
+    ).astype(np.float32)
+
+    return overlay_heatmap(original_image, heatmap_resized)
+
+# for debugging only
+def generate_gradcam_padded(
+    model: nn.Module,
+    image_tensor: torch.Tensor,
+    original_image: NDArray[np.uint8],
+    image_size: int = 224,
+    target_layer_str: str | None = None,
+    target_class: int | None = None,
+) -> NDArray[np.uint8]:
+    """Generate a Grad-CAM overlay rendered directly on the padded canvas.
+
+    Useful for debugging background padding artifacts and edge bias.
+    """
+    from PIL import Image as PILImage
+    # Re-import or use your existing resize_and_pad helper
+    from src.augmentation.transforms import resize_and_pad
+
+    if target_layer_str is not None:
+        target = resolve_target_layer(model, target_layer_str)
+    else:
+        target = resolve_target_layer(model)
+
+    gradcam = GradCAM(model=model, target_layer=target)
+
+    result = gradcam.generate(
+        image_tensor,  # (C, H, W)
+        target_class=target_class,
+    )
+
+    # 1. Create the exact padded canvas that the CNN saw
+    pil_img = PILImage.fromarray(original_image)
+    padded_pil = resize_and_pad(pil_img, image_size)
+    padded_canvas = np.array(padded_pil)
+
+    # 2. Resize heatmap to match the padded canvas size (e.g., 224x224)
     heatmap: NDArray[np.float32] = cv2.resize(
         result.heatmap,
-        (w, h),
+        (image_size, image_size),
         interpolation=cv2.INTER_LINEAR,
     ).astype(np.float32)
 
-    return overlay_heatmap(original_image, heatmap)
-
+    # 3. Overlay directly onto the padded image
+    return overlay_heatmap(padded_canvas, heatmap)
 
 # ---------------------------------------------------------------------------
 # Inference pipeline
