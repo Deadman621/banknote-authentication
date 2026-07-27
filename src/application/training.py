@@ -201,21 +201,13 @@ class TrainingApplication:
 
     def _split_indices(self, labels: Sequence[int], train_split: float, seed: int) -> tuple[list[int], list[int]]:
         if not 0 < train_split < 1:
-            raise ValueError(
-                "train_split must be between 0 and 1."
-            )
+            raise ValueError("train_split must be between 0 and 1.")
 
         generator = torch.Generator()
         generator.manual_seed(seed)
 
-        indices = torch.randperm(
-            len(labels),
-            generator=generator,
-        ).tolist()
-
-        split = int(
-            len(indices) * train_split
-        )
+        indices = torch.randperm(len(labels), generator=generator).tolist()
+        split = int(len(indices) * train_split)
 
         return (
             indices[:split],

@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterator
 from pathlib import Path
-
-from tqdm import tqdm
 
 from src.core.experiment import load_preprocessing_configs
 from src.preprocessing.preprocess import Preprocessor

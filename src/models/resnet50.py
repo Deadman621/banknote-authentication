@@ -4,12 +4,7 @@ import torchvision.models as models
 
 
 class ResNet50(nn.Module):
-    def __init__(
-        self,
-        num_classes: int,
-        pretrained: bool = True,
-        **kwargs,
-    ):
+    def __init__(self, num_classes: int, pretrained: bool = True, **kwargs):
         super().__init__()
 
         weights = models.ResNet50_Weights.DEFAULT if pretrained else None
