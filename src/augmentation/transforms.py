@@ -28,7 +28,7 @@ def resize_and_pad(image: Image.Image, size: int) -> Image.Image:
     pad_left = (size - new_width) // 2
     pad_top = (size - new_height) // 2
     
-    padded = Image.new(image.mode, (size, size), color=0)
+    padded = Image.new(image.mode, (size, size), color=(128, 128, 128))
     padded.paste(image, (pad_left, pad_top))
 
     return padded

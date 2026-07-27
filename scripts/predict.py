@@ -68,9 +68,7 @@ def main() -> None:
     experiment_app = ExperimentApplication()
     inference_app = InferenceApplication()
 
-    context = experiment_app.prepare(
-        existing_run=args.experiment_root,
-    )
+    context = experiment_app.prepare(existing_run=args.experiment_root)
 
     checkpoint = (
         args.experiment_root
@@ -83,14 +81,10 @@ def main() -> None:
         checkpoint=checkpoint,
     )
 
-    images = collect_images(
-        args.image,
-    )
+    images = collect_images(args.image)
 
     if not images:
-        raise ValueError(
-            "No supported images found."
-        )
+        raise ValueError("No supported images found.")
 
     class_names = getattr(
         context.config.dataset,
@@ -106,26 +100,14 @@ def main() -> None:
         )
 
         if class_names is not None:
-            prediction = class_names[
-                result.predicted_class
-            ]
+            prediction = class_names[result.predicted_class]
+
         else:
-            prediction = str(
-                result.predicted_class
-            )
+            prediction = str(result.predicted_class)
 
-        print(
-            f"Image: {image_path.name}"
-        )
-
-        print(
-            f"Prediction: {prediction}"
-        )
-
-        print(
-            f"Confidence: {result.confidence:.4f}"
-        )
-
+        print(f"Image: {image_path.name}")
+        print(f"Prediction: {prediction}")
+        print(f"Confidence: {result.confidence:.4f}")
         print("-" * 40)
 
 

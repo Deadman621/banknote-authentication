@@ -7,9 +7,7 @@ from pathlib import Path
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Launch the Streamlit dashboard."
-    )
+    parser = argparse.ArgumentParser(description="Launch the Streamlit dashboard.")
 
     parser.add_argument(
         "--app",
@@ -23,10 +21,7 @@ def parse_args() -> argparse.Namespace:
         help="Path to the Streamlit application.",
     )
 
-    parser.add_argument(
-        "streamlit_args",
-        nargs=argparse.REMAINDER,
-    )
+    parser.add_argument("streamlit_args",nargs=argparse.REMAINDER)
 
     return parser.parse_args()
 
@@ -48,10 +43,7 @@ def main() -> None:
     args = parse_args()
 
     raise SystemExit(
-        run_streamlit(
-            app=args.app,
-            extra_args=args.streamlit_args,
-        )
+        run_streamlit(app=args.app, extra_args=args.streamlit_args)
     )
 
 

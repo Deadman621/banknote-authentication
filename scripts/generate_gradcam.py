@@ -105,14 +105,7 @@ def main() -> None:
         exist_ok=True,
     )
 
-    Image.fromarray(
-        np.asarray(
-            overlay,
-            dtype=np.uint8,
-        )
-    ).save(
-        output_path,
-    )
+    Image.fromarray(np.asarray(overlay, dtype=np.uint8)).save(output_path)
 
     print(output_path)
 

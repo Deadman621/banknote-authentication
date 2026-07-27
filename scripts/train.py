@@ -8,9 +8,7 @@ from src.application.training import TrainingApplication
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Train a banknote model.",
-    )
+    parser = argparse.ArgumentParser(description="Train a banknote model.")
 
     parser.add_argument("--module", default=None)
     parser.add_argument("--model", default=None)
@@ -35,14 +33,10 @@ def parse_args() -> argparse.Namespace:
 
     if args.resume is None:
         if args.module is None or args.model is None:
-            parser.error(
-                "--module and --model are required unless --resume is provided."
-            )
+            parser.error("--module and --model are required unless --resume is provided.")
 
     if args.resume is not None and args.experiment_name is not None:
-        parser.error(
-            "--experiment-name cannot be used with --resume."
-        )
+        parser.error("--experiment-name cannot be used with --resume.")
 
     return args
 

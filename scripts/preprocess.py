@@ -92,9 +92,7 @@ def main() -> None:
     args = parse_args()
 
     if not args.input.exists():
-        raise FileNotFoundError(
-            f"Input directory does not exist: {args.input}"
-        )
+        raise FileNotFoundError(f"Input directory does not exist: {args.input}")
 
     args.output.mkdir(
         parents=True,

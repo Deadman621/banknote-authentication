@@ -33,10 +33,7 @@ def main() -> None:
 
     experiment_app = ExperimentApplication()
 
-    context = experiment_app.prepare(
-        existing_run=args.experiment_root,
-    )
-
+    context = experiment_app.prepare(existing_run=args.experiment_root)
     evaluation_app = EvaluationApplication()
 
     result = evaluation_app.evaluate(

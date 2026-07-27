@@ -49,13 +49,9 @@ def main() -> None:
 
     rows: list[dict[str, object]] = []
 
-
     for experiment_root in args.experiment_roots:
 
-        context = experiment_app.prepare(
-            existing_run=experiment_root,
-        )
-
+        context = experiment_app.prepare(existing_run=experiment_root)
         result = evaluation_app.evaluate(
             context=context,
             checkpoint_name=args.checkpoint_name,
@@ -82,20 +78,10 @@ def main() -> None:
     )
 
 
-    with args.output.open(
-        "w",
-        newline="",
-        encoding="utf-8",
-    ) as file:
-
-        writer = csv.DictWriter(
-            file,
-            fieldnames=list(rows[0].keys()),
-        )
-
+    with args.output.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
-
 
     for row in rows:
         print(
