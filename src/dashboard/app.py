@@ -8,6 +8,7 @@ from PIL import Image
 from src.application.experiment import ExperimentApplication
 from src.application.gradcam import GradCAMApplication
 from src.application.inference import InferenceApplication
+from src.dashboard.components.uploader import render_uploader
 
 
 @st.cache_resource
@@ -73,16 +74,7 @@ def main() -> None:
             value=True,
         )
 
-    uploaded_file = st.file_uploader(
-        "Upload a banknote image",
-        type=[
-            "png",
-            "jpg",
-            "jpeg",
-            "bmp",
-            "webp",
-        ],
-    )
+    uploaded_file = render_uploader()
 
     if uploaded_file is None:
         st.info("Upload an image to begin.")
