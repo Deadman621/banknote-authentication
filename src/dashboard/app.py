@@ -1,44 +1,90 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import streamlit as st
+import numpy as np
 from PIL import Image
 
-from src.application.experiment import ExperimentApplication
-from src.application.gradcam import GradCAMApplication
-from src.application.inference import InferenceApplication
+from src.application.dashboard import DashboardApplication
 from src.dashboard.components.uploader import render_uploader
 
 
+# ---------------------------------------------------------------------------
+# Helpers (small UI utilities)
+# ---------------------------------------------------------------------------
+
+def _confidence_color(confidence: float) -> str:
+    """Return a semantic color label based on confidence value."""
+    if confidence >= 0.9:
+        return "high"
+    if confidence >= 0.7:
+        return "medium"
+    return "low"
+
+
+def _render_result_card(
+    title: str,
+    label: str,
+    confidence: float,
+    icon: str,
+) -> None:
+    """Render a single prediction result inside a bordered container (card)."""
+    with st.container(border=True):
+        cols = st.columns([1, 2])
+        with cols[0]:
+            st.markdown(f"### {icon}")
+        with cols[1]:
+            st.markdown(f"#### {title}")
+
+        st.markdown(f"**Prediction:** {label}")
+
+        # Semantic confidence display
+        color_tag = _confidence_color(confidence)
+        if color_tag == "high":
+            st.success(f"Confidence: **{confidence:.2%}**")
+        elif color_tag == "medium":
+            st.warning(f"Confidence: **{confidence:.2%}**")
+        else:
+            st.error(f"Confidence: **{confidence:.2%}**")
+
+        # Progress bar for fine-grained visual
+        st.progress(min(confidence, 1.0))
+
+
+def _render_gradcam_section(
+    title: str,
+    gradcam_image: np.ndarray | None,
+    show_gradcam: bool,
+) -> None:
+    """Render a Grad-CAM image inside a bordered container."""
+    if not show_gradcam or gradcam_image is None:
+        return
+    with st.container(border=True):
+        st.markdown(f"**{title}**")
+        st.image(
+            gradcam_image,
+            caption=title,
+            use_container_width=True,
+        )
+
+
+# ---------------------------------------------------------------------------
+# Cached application
+# ---------------------------------------------------------------------------
+
 @st.cache_resource
-def load_model(
-    experiment_root: str,
-    checkpoint_name: str,
-):
+def get_dashboard_app(run_gradcam: bool = True) -> DashboardApplication:
+    """Initialize and cache the DashboardApplication.
+
+    The DashboardApplication loads all module models (denomination,
+    authenticity, quality) concurrently from configs/inference.yaml
+    using the existing DeploymentInference layer.
     """
-    Load an experiment and its model.
+    return DashboardApplication(run_gradcam=run_gradcam)
 
-    Cached so the model is only loaded once unless the
-    experiment path or checkpoint changes.
-    """
-    experiment_app = ExperimentApplication()
-    inference_app = InferenceApplication()
 
-    context = experiment_app.prepare(
-        existing_run=Path(experiment_root),
-    )
-
-    model = inference_app.prepare_model(
-        context=context,
-        checkpoint=(
-            context.paths.checkpoints
-            / checkpoint_name
-        ),
-    )
-
-    return context, model
-
+# ---------------------------------------------------------------------------
+# Main entry point
+# ---------------------------------------------------------------------------
 
 def main() -> None:
     st.set_page_config(
@@ -46,126 +92,129 @@ def main() -> None:
         layout="wide",
     )
 
-    st.title("Banknote Analysis Dashboard")
-    st.write(
-        "Load a trained experiment, classify an image, and generate a Grad-CAM overlay."
+    st.title("🏦 Banknote Analysis Dashboard")
+    st.markdown(
+        "Upload a banknote image to analyse denomination, authenticity "
+        "and quality in one click."
     )
 
+    # Spacer
+    st.divider()
+
+    # ---- Sidebar ----
     with st.sidebar:
-        st.header("Model")
-
-        experiment_root = st.text_input(
-            "Experiment root",
-            value=str(Path("experiments")),
-        )
-
-        checkpoint_name = st.text_input(
-            "Checkpoint",
-            value="best.pt",
-        )
-
-        target_layer = st.text_input(
-            "Grad-CAM target layer",
-            value="",
-        )
+        st.header("⚙️ Settings")
 
         show_gradcam = st.checkbox(
-            "Show Grad-CAM",
+            "Show Grad-CAM visualisation",
             value=True,
+            help="Generate Grad-CAM heatmaps for each prediction.",
         )
 
+        st.divider()
+        st.caption(
+            "Models are configured in "
+            "`configs/inference.yaml`."
+        )
+
+    # ---- Upload section ----
     uploaded_file = render_uploader()
 
     if uploaded_file is None:
-        st.info("Upload an image to begin.")
+        st.info("📤 Upload a banknote image to begin the analysis.")
         return
 
-    image = Image.open(uploaded_file).convert("RGB")
+    image_pil = Image.open(uploaded_file).convert("RGB")
 
-    st.image(
-        image,
-        caption="Input image",
-        use_container_width=True,
-    )
-
-    if not experiment_root:
-        st.warning("Set an experiment root first.")
+    # ---- Analyse button ----
+    if not st.button("🔍 Analyse", type="primary", use_container_width=True):
+        # Show the uploaded image while waiting for the user to click Analyse
+        st.image(
+            image_pil,
+            caption="Uploaded banknote — click **Analyse** to run the full pipeline.",
+            use_container_width=True,
+        )
         return
 
-    if st.button("Analyze"):
-        try:
-            context, model = load_model(
-                experiment_root,
-                checkpoint_name,
+    # ---- Run analysis ----
+    try:
+        with st.spinner("🔄 Running analysis across all modules …"):
+            dashboard_app = get_dashboard_app(
+                run_gradcam=show_gradcam,
             )
 
-            inference_app = InferenceApplication()
+            # Convert PIL image to numpy array (RGB, H, W, 3, uint8)
+            image_np = np.asarray(image_pil)
 
-            result = inference_app.predict_with_module(
-                context=context,
-                model=model,
-                image=image,
+            # Run inference for all modules via the deployment layer
+            result = dashboard_app.predict(image_np)
+
+        st.success("✅ Analysis complete!")
+
+        st.divider()
+
+        # ---- Side-by-side: image + results ----
+        left_col, right_col = st.columns([1, 1], gap="large")
+
+        with left_col:
+            st.image(
+                image_pil,
+                caption="Uploaded Banknote",
+                use_container_width=True,
             )
 
-            class_names = getattr(
-                context.config.dataset,
-                "class_names",
-                None,
+        with right_col:
+            _render_result_card(
+                "Denomination",
+                result.denomination.label,
+                result.denomination.confidence,
+                "💵",
             )
 
-            if (
-                class_names is not None
-                and result.predicted_class < len(class_names)
-            ):
-                label = class_names[result.predicted_class]
-            else:
-                label = str(result.predicted_class)
+            _render_result_card(
+                "Authenticity",
+                result.authenticity.label,
+                result.authenticity.confidence,
+                "🔒",
+            )
 
-            st.subheader("Prediction")
+            _render_result_card(
+                "Quality",
+                result.quality.label,
+                result.quality.confidence,
+                "📊",
+            )
 
-            col1, col2 = st.columns(2)
+        # ---- Grad-CAM section (below the side-by-side layout) ----
+        if show_gradcam:
+            st.divider()
+            st.subheader("🔍 Grad-CAM Visualisations")
 
-            with col1:
-                st.metric(
-                    "Predicted class",
-                    label,
+            gradcam_cols = st.columns(3, gap="medium")
+
+            with gradcam_cols[0]:
+                _render_gradcam_section(
+                    "Denomination Grad-CAM",
+                    result.denomination.gradcam,
+                    show_gradcam,
                 )
 
-            with col2:
-                st.metric(
-                    "Confidence",
-                    f"{result.confidence:.4f}",
+            with gradcam_cols[1]:
+                _render_gradcam_section(
+                    "Authenticity Grad-CAM",
+                    result.authenticity.gradcam,
+                    show_gradcam,
                 )
 
-            st.json(result.probabilities.tolist())
-
-            if show_gradcam:
-                gradcam_app = GradCAMApplication()
-
-                gradcam_result, overlay = gradcam_app.generate(
-                    context=context,
-                    model=model,
-                    image=image,
-                    target_layer=(
-                        target_layer
-                        if target_layer
-                        else None
-                    ),
+            with gradcam_cols[2]:
+                _render_gradcam_section(
+                    "Quality Grad-CAM",
+                    result.quality.gradcam,
+                    show_gradcam,
                 )
 
-                st.subheader("Grad-CAM")
-
-                st.image(
-                    overlay,
-                    caption=(
-                        f"Target class: "
-                        f"{gradcam_result.target_class}"
-                    ),
-                    use_container_width=True,
-                )
-
-        except Exception as exc:
-            st.exception(exc)
+    except Exception as exc:
+        st.exception(exc)
 
 
 if __name__ == "__main__":
