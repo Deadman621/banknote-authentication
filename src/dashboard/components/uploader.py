@@ -17,6 +17,25 @@ def render_uploader():
             type=["png", "jpg", "jpeg", "bmp", "webp"],
         )
 
+        if uploaded_file is not None:
+            file_size_bytes = uploaded_file.size
+            if file_size_bytes >= 1024 * 1024:
+                file_size_str = f"{file_size_bytes / (1024 * 1024):.2f} MB"
+            else:
+                file_size_str = f"{file_size_bytes / 1024:.2f} KB"
+
+            file_extension = uploaded_file.name.rsplit(".", 1)[-1].upper() if "." in uploaded_file.name else "Unknown"
+
+            st.info(
+                f"""
+**Filename:** {uploaded_file.name}
+
+**Size:** {file_size_str}
+
+**Type:** {file_extension}
+"""
+            )
+
     with right_col:
         st.subheader("Image Preview")
 
@@ -24,7 +43,7 @@ def render_uploader():
             st.info("No image uploaded.")
         else:
             image = Image.open(uploaded_file)
-            st.image(image, use_container_width=True)
+            st.image(image, caption="Uploaded Banknote", use_container_width=True)
             uploaded_file.seek(0)
 
     return uploaded_file
