@@ -1,0 +1,34 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Data
+reports/
+logs/
+
+data/**
+experiments/**
+
+!data/.gitkeep
+!experiments/.gitkeep
+
+# Models
+models/
+checkpoints/
+outputs/
+runs/
+wandb/
+
+# Large files
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
