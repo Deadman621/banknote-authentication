@@ -20,7 +20,8 @@
                 "ms-toolsai.vscode-jupyter-slideshow",
                 "ms-azuretools.vscode-docker",
                 "GitHub.copilot",
-                "GitHub.copilot-chat"
+                "GitHub.copilot-chat",
+                "myriad-dreamin.tinymist"
             ],
 
             "settings": {
