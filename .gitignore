@@ -30,6 +30,8 @@ predictions/
 outputs/
 results/
 
+tests/compare_with_cv
+
 # Keep directory structure
 !data/raw/.gitkeep
 !data/processed/.gitkeep
