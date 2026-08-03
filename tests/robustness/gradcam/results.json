@@ -1,0 +1,38 @@
+{
+    "0.png": {
+        "denomination": {
+            "label": "500",
+            "confidence": 1.0
+        }
+    },
+    "1.png": {
+        "denomination": {
+            "label": "500",
+            "confidence": 0.999998927116394
+        }
+    },
+    "2.png": {
+        "denomination": {
+            "label": "500",
+            "confidence": 0.9978166818618774
+        }
+    },
+    "3.png": {
+        "denomination": {
+            "label": "500",
+            "confidence": 0.4141445457935333
+        }
+    },
+    "4.png": {
+        "denomination": {
+            "label": "500",
+            "confidence": 0.9999991655349731
+        }
+    },
+    "5.png": {
+        "denomination": {
+            "label": "200",
+            "confidence": 0.23915378749370575
+        }
+    }
+}
