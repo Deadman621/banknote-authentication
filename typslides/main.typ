@@ -18,9 +18,6 @@
   info: [#link("https://github.com/Deadman621/banknote-authentication")],
 )
 
-// Custom outline
-#table-of-contents()
-
 // Title slides create new sections
 #title-slide[
   Problem Description
@@ -33,165 +30,133 @@
 ]
 
 #slide(title: "Project Objectives", outlined: true)[
-  -	Develop an end-to-end computer vision pipeline for banknote analysis.
-  -	Recognize banknote denominations using deep learning.
-  -	Assess note quality (clean, folded, torn, stained, unfit).
-  -	Implement authenticity/suspicious note classification where supported by datasets.
-  -	Compare multiple deep learning architectures.
-  -	Provide explainability using Grad-CAM.
-  -	Deploy a Streamlit dashboard.
-
-  *_Note:_* All objectives were not achieved due to the lack of data
+  -	#stress[Develop an end-to-end machine learning pipeline for multi-classification.]
+  - #stress[Identify denomination of banknote through Machine Learning and Computer Vision.]
+  -	#stress[Compare multiple deep learning architectures.]
+  -	#stress[Provide explainability using Grad-CAM]
+  -	#stress[Deploy a Streamlit dashboard]
 ]
 
+
+#title-slide[
+  Machine Learning Pipeline
+]
+
+#slide(title: "Architecture", outlined: true)[
+
+  #let project_color = rgb("#1A365D") 
+  #let accent_color  = rgb("#2B6CB0") 
+  #let success_color = rgb("#035bad") 
+  #let light_bg      = rgb("#F8FAFC") 
+
+  // --- TOP DIAGRAM ---
+  #align(center)[
+    #block(fill: light_bg, stroke: 0.5pt + project_color, inset: 12pt, radius: 6pt, width: 100%)[
+      #text(weight: "bold", fill: project_color, size: 1em)[PIPELINE ARCHITECTURE STACK]
+      #grid(
+        columns: (1fr, 2.5fr, 1fr),
+        gutter: 10pt,
+        align: horizon,
+        stack(spacing: 5pt,
+          text(size: 7pt, weight: "bold", fill: gray)[INPUT LAYER],
+          rect(fill: white, stroke: 1pt + rgb("#BDC3C7"), radius: 3pt, inset: 6pt, width: 100%)[
+            #text(size: 7.5pt)[*Raw Imagery* \ Bangladeshi Taka \ (9 Denominations)]
+          ],
+          rect(fill: white, stroke: 1pt + rgb("#BDC3C7"), radius: 3pt, inset: 6pt, width: 100%)[
+            #text(size: 7.5pt)[*Metadata* \ CSV Labels \ Class Weights]
+          ],
+        ),
+        stack(spacing: 5pt,
+          text(size: 7pt, weight: "bold", fill: project_color)[CORE REPOSITORY LAYERS (SRC/)],
+          rect(fill: project_color, radius: 3pt, inset: 6pt, width: 100%)[
+            #text(fill: white, weight: "bold", size: 8pt)[DATA LAYER] \
+            #text(fill: white.lighten(40%), size: 7pt)[Albumentations • PyTorch Loaders • Normalization]
+          ],
+          rect(fill: accent_color, radius: 3pt, inset: 6pt, width: 100%)[
+            #text(fill: white, weight: "bold", size: 8pt)[MODEL REGISTRY] \
+            #text(fill: white.lighten(40%), size: 7pt)[EfficientNet • MobileNetV3 • Swin Transformer]
+          ],
+          rect(fill: project_color.lighten(30%), radius: 3pt, inset: 6pt, width: 100%)[
+            #text(fill: white, weight: "bold", size: 8pt)[EXECUTION ENGINE] \
+            #text(fill: white.lighten(40%), size: 7pt)[Training (AMP) • Metrics • Checkpointing]
+          ],
+        ),
+        stack(spacing: 5pt,
+          text(size: 7pt, weight: "bold", fill: success_color)[APPLICATION ENGINES],
+          rect(fill: success_color.lighten(90%), stroke: success_color, radius: 3pt, inset: 5pt, width: 100%)[
+            #text(size: 7.5pt, weight: "bold")[Inference Engine]
+          ],
+          rect(fill: success_color.lighten(90%), stroke: success_color, radius: 3pt, inset: 5pt, width: 100%)[
+            #text(size: 7.5pt, weight: "bold")[XAI (Grad-CAM)]
+          ],
+          rect(fill: success_color.lighten(90%), stroke: success_color, radius: 3pt, inset: 5pt, width: 100%)[
+            #text(size: 7.5pt, weight: "bold")[CLI / API]
+          ],
+        )
+      )
+      #v(0.5em)
+      #rect(fill: project_color.lighten(95%), stroke: (dash: "dashed", paint: project_color), radius: 3pt, width: 100%, inset: 6pt)[
+        #text(size: 8pt, weight: "bold")[DEPLOYMENT INTERFACE: Streamlit Interactive Dashboard]
+      ]
+    ]
+  ]
+
+  // --- BOTTOM DIAGRAM (Aligned) ---
+  #align(center)[
+    #block(fill: light_bg, stroke: 0.5pt + project_color, inset: 12pt, radius: 4pt, width: 100%)[
+      #text(weight: "bold", fill: project_color, size: 1em)[DASHBOARD WORKFLOW]
+      #grid(
+        columns: (1fr, 2.5fr, 1fr), // Exactly matching the top grid
+        gutter: 10pt,               // Exactly matching the top gutter
+        align: horizon,
+        
+        // Col 1: Step 1 + Arrow
+        grid(columns: (1fr, auto), gutter: 10pt, align: horizon,
+          stack(spacing: 4pt, 
+            rect(fill: gray.lighten(90%), inset: 5pt, radius: 20pt)[#text(font: "Noto Color Emoji")[📷]],
+            text(size: 7pt, weight: "bold")[Step 1: Upload]
+          ),
+          text(project_color, size: 10pt)[▶]
+        ),
+
+        // Col 2: ANALYSIS BOX (Matches "Core Repository Layers" width)
+        rect(stroke: 0.5pt + accent_color, radius: 3pt, inset: 6pt, width: 100%)[
+          #stack(
+            dir: ttb,
+            spacing: 6pt, 
+            text(size: 7pt, weight: "bold", fill: accent_color)[STEP 2-4: SIMULTANEOUS AI ANALYSIS (Multi-Task)],
+            grid(
+              columns: (1fr, 1fr, 1fr), 
+              gutter: 5pt,
+              rect(fill: accent_color.lighten(90%), inset: 4pt)[#text(size: 6.5pt)[*Denomination* \ 10, 50, 1000...]],
+              rect(fill: accent_color.lighten(90%), inset: 4pt)[#text(size: 6.5pt)[*Authenticity* \ Genuine / Fake]],
+              rect(fill: accent_color.lighten(90%), inset: 4pt)[#text(size: 6.5pt)[*Fitness* \ Clean / Torn]]
+            )
+          )
+        ],
+
+        // Col 3: Arrow + Step 5
+        grid(columns: (auto, 1fr), gutter: 10pt, align: horizon,
+          text(project_color, size: 10pt)[▶],
+          stack(spacing: 4pt, 
+            rect(fill: project_color, inset: 6pt, radius: 3pt)[#text(white, size: 7pt, weight: "bold")[ANALYTICS]],
+            text(size: 7pt, weight: "bold")[Step 5: Reporting]
+          )
+        )
+      )
+    ]
+  ]
+]
+
+#title-slide[Denomination Recognition]
+
 #slide(title: "Approach", outlined: true)[
-  #heading(level: 2, "We explored two approaches for Denomenation Recognition:")
+  #heading(level: 2, "We explored two approaches for Denomination Recognition:")
   1. Using Machine Learning
   2. Using Computer Vision
 ]
 
-#title-slide[
-  Machine Learning
-]
-
-#blank-slide[
-  // --- Global Styles ---
-  #set text(size: 12pt, fill: rgb("#1E293B"))
-  #set align(center)
-  #set par(leading: 0.65em) // Professional line spacing
-
-  // --- Design Constants ---
-  #let color-primary = rgb("#4F46E5") // Indigo
-  #let color-secondary = rgb("#10B981") // Emerald
-  #let color-muted = rgb("#64748B")
-  #let shadow-style = (fill: white, stroke: 0.3pt + gray.lighten(70%), radius: 8pt)
-
-  // --- Refined Architecture Node ---
-  #let node(title, subtitle, icon, body, color: blue) = block(
-    ..shadow-style,
-    width: 100%,
-    stack(
-      block(
-        fill: color.lighten(96%),
-        width: 100%,
-        inset: (x: 10pt, y: 10pt),
-        radius: (top: 8pt),
-        stroke: (bottom: 1.5pt + color.lighten(80%)),
-        grid(
-          columns: (1fr, auto),
-          align: horizon,
-          [
-            #text(size: 8pt, weight: "bold", fill: color.darken(20%), tracking: 0.8pt)[#upper(subtitle)] \
-            #v(-2pt)
-            #text(size: 13.5pt, weight: "bold", fill: rgb("#0F172A"))[#title]
-          ],
-          text(size: 20pt)[#icon]
-        )
-      ),
-      block(
-        inset: (x: 12pt, y: 14pt),
-        align(left)[
-          #set text(size: 9.5pt)
-          #body
-        ]
-      )
-    )
-  )
-
-  // --- Header Section ---
-  #pad(bottom: 12pt)[
-    #text(size: 28pt, weight: "bold", fill: rgb("#0F172A"), tracking: -0.5pt)[System Architecture & Data Flow]
-    #v(-4pt)
-    #text(size: 11.5pt, fill: color-muted, style: "italic")[An Extensible Multi-Task Learning Pipeline for Banknote Authentication]
-    #v(4pt)
-    #line(length: 15%, stroke: 2.5pt + color-primary)
-  ]
-
-  // --- Architecture Flow ---
-  #grid(
-    columns: (1fr, 0.04fr, 1fr, 0.04fr, 1.15fr, 0.04fr, 1fr),
-    gutter: 4pt,
-    align: top,
-
-    // Node 1: Infrastructure
-    node(
-      "Infrastructure", "Orchestration", "⚙️",
-      color: gray,
-      [
-        - *Reproducibility:* Docker-based env with `pyproject` isolation.
-        - *Config Engine:* Tiered `YAML` for models, trainers, and data.
-        - *Exp Tracking:* Automated logs and versioned artifacts.
-      ]
-    ),
-    align(horizon)[#text(fill: color-primary.lighten(60%), size: 18pt)[→]],
-
-    // Node 2: Vision Pipeline
-    node(
-      "Vision Engine", "Preprocessing", "📷",
-      color: color-primary,
-      [
-        - *Scanning:* Note boundary detection & segmentation.
-        - *Geometry:* Automated perspective warping and canonical scaling.
-        - *Augmentation:* Pipeline-integrated noise/color transforms.
-      ]
-    ),
-    align(horizon)[#text(fill: color-primary.lighten(60%), size: 18pt)[→]],
-
-    // Node 3: Multi-Task Core
-    node(
-      "Neural Stack", "Core Modeling", "🧠",
-      color: color-secondary,
-      [
-        - *Backbones:* Swin-T, ViT, and EfficientNet via `Registry`.
-        - *Task Heads:* Parallel Authenticity, Denom, & Quality modules.
-        - *Training:* AMP support and stateful Checkpoint IO.
-      ]
-    ),
-    align(horizon)[#text(fill: color-primary.lighten(60%), size: 18pt)[→]],
-
-    // Node 4: Insight Suite
-    node(
-      "Deployment", "Analytics & UX", "📊",
-      color: purple,
-      [
-        - *Explainability:* Grad-CAM visual heatmaps via PyTorch Hooks.
-        - *Interface:* Streamlit Dashboard for real-time inference.
-        - *Reporting:* Comprehensive metric summaries and PDF exports.
-      ]
-    )
-  )
-
-  // --- Technical Summary Footer ---
-  #block(
-    width: 100%,
-    stroke: (left: 4pt + color-primary),
-    fill: rgb("#F8FAFC"),
-    inset: 15pt,
-    radius: 4pt,
-    grid(
-      columns: (1fr, 1fr, 1fr),
-      gutter: 25pt,
-      align: left,
-      [
-        #text(weight: "bold", fill: color-primary, size: 11pt)[Modularity] \
-        #v(-4pt)
-        #text(size: 9pt)[Uses a *Factory Pattern* and *Module Registry* to decouple model backbones from task-specific classification logic.]
-      ],
-      [
-        #text(weight: "bold", fill: color-primary, size: 11pt)[Precision] \
-        #v(-4pt)
-        #text(size: 9pt)[The *Scanner module* uses geometric perspective correction to normalize raw photos into high-fidelity inputs.]
-      ],
-      [
-        #text(weight: "bold", fill: color-primary, size: 11pt)[Transparency] \
-        #v(-4pt)
-        #text(size: 9pt)[*Inference Hooks* capture internal activation maps, providing visual Grad-CAM evidence for every counterfeit prediction.]
-      ]
-    )
-  )
-]
-
-#focus-slide("Denomination Recognition")
+#focus-slide("Machine Learning Approach")
 
 #slide(title: "Dataset Description", outlined: true)[
   #stress("Dataset: ") #link("https://data.mendeley.com/datasets/3cv2sypkkh/1")[A Diverse Image Dataset for Bangladeshi Currency Recognition] \
@@ -201,8 +166,20 @@
       columns: (auto,) * 10,
       inset: 6pt,
       align: horizon,
-      // Row 1: Currency values in ascending order
-      [*Class*], [2], [5], [10], [20], [50], [100], [200], [500], [1000],
+      fill: (x, y) => if y == 0 { blue.darken(20%) },
+      // Row 1: Headers with white text
+      table.header(
+        text(fill: white)[*Class*], 
+        text(fill: white)[2], 
+        text(fill: white)[5], 
+        text(fill: white)[10], 
+        text(fill: white)[20], 
+        text(fill: white)[50], 
+        text(fill: white)[100], 
+        text(fill: white)[200], 
+        text(fill: white)[500], 
+        text(fill: white)[1000]
+      ),
       
       // Row 2: Corresponding sample counts
       [*Samples*], [445], [660], [419], [480], [416], [565], [423], [1243], [422]
@@ -274,13 +251,17 @@
     inset: 15pt,
     radius: 10pt,
     width: 100%,
+    height: 120pt, // Set a fixed height for uniformity
     stroke: 0.6pt + luma(200),
     [
       #set align(left)
       #text(weight: "bold", fill: blue.darken(30%), size: 1.1em)[#title]
-      #v(8pt)
+      
+      // v(1fr) pushes the body to the vertical center of the remaining space
+      #v(1fr) 
       #set align(center)
       #body
+      #v(1fr) 
     ]
   )
 
@@ -292,7 +273,7 @@
       row-gutter: 20pt,
       
       metric_card([Accuracy & Loss], [
-        $"A" = frac(T P + T N, "Total")$ 
+        $"Accuracy" = frac(T P + T N, "Total")$ 
         #v(5pt)
         $"Loss" = -sum y_i log(hat(y)_i)$
       ]),
@@ -304,14 +285,11 @@
       ]),
       
       metric_card([F1-Score], [
-        #v(10pt)
         $F_1 = 2 dot frac(P dot R, P + R)$
-        #v(10pt)
       ]),
       
       metric_card([ROC-AUC], [
         $ "AUC" = integral_0^1 T P R(F P R) d(F P R) $
-        #set text(size: 14pt, fill: gray.darken(50%))
       ])
     )
   ]
@@ -329,9 +307,13 @@
       // Header row is blue, EfficientNet row is light green
       fill: (x, y) => if y == 0 { blue.darken(20%) } else if y == 2 { green.lighten(90%) },
       
-      // Header row (using text white to contrast with dark blue fill)
+      // Header row with white text
       table.header(
-        [*Model Architecture*], [*Accuracy*], [*F1-Score*], [*ROC-AUC*], [*Loss*],
+        text(fill: white)[*Model Architecture*], 
+        text(fill: white)[*Accuracy*], 
+        text(fill: white)[*F1-Score*], 
+        text(fill: white)[*ROC-AUC*], 
+        text(fill: white)[*Loss*], 
       ),
       
       // Row 1: CNN
@@ -350,10 +332,10 @@
   // Fixed the cols call: specified columns as (1fr, 1fr) instead of just 2
   #cols(columns: (1fr, 1fr), gutter: 2em)[
     #stress("Top Performer:") \
-    *EfficientNet-B0* achieved the highest accuracy (*99.9%*) and the lowest loss, making it the most robust choice for high-precision tasks.
+    *EfficientNet-B0* achieved the highest accuracy (*99.9%*) and the lowest loss, making it the most suitable choice for denomination recognition.
   ][
     #stress("Inference Efficiency:") \
-    *MobileNet-V3* reached near-identical ROC-AUC. It is the recommended model for real-time edge deployment (e.g., mobile apps).
+    *MobileNet-V3* is nearly as accurate as EfficientNet-B0 while also being suitable for edge deployment.
   ]
 
   #v(10pt)
@@ -422,52 +404,20 @@
   #v(10pt)
 ]
 
-#focus-slide[
-  #set align(center)
+#slide(title: "Future Extensions", outlined: true)[
+  #set text(size: 24pt)
   
-  // Header
-  #text(size: 35pt, weight: "bold", fill: white)[Future Scope: Modules B & C]
-  
-  #v(20pt)
-  #line(length: 60%, stroke: 2pt + white.darken(20%))
-  #v(20pt)
+  #v(10pt)
+  The project architecture was designed with *extensibility* as a core requirement. Our modular pipeline and dashboard utilize a *Factory Pattern*, making them ready to integrate additiomal modules. We have provided built-in extensibility support for the following two modules:
 
-  // Combined Status Box
-  #rect(
-    fill: white.lighten(95%),
-    inset: 25pt,
-    radius: 8pt,
-    width: 90%
-  )[
-    #set text(fill: blue.darken(50%), size: 22pt, weight: "regular")
-    #set align(left)
-    
-    #grid(
-      columns: (1fr, 1fr),
-      column-gutter: 30pt,
-      [
-        #text(weight: "bold", fill: blue.darken(80%))[Module B: Authenticity] \
-        #v(5pt)
-        #text(size: 18pt)[Requires verified counterfeit samples for robust feature extraction.]
-      ],
-      [
-        #text(weight: "bold", fill: blue.darken(80%))[Module C: Quality] \
-        #v(5pt)
-        #text(size: 18pt)[Requires standardized fitness-graded datasets (unfit, torn, stained).]
-      ]
-    )
-    
-    #v(20pt)
-    #line(length: 100%, stroke: 0.5pt + gray)
-    #v(10pt)
-    
-    #set align(center)
-    #text(size: 20pt, weight: "bold", fill: red.darken(20%))[Status: Deferred due to External Data Constraints] \
-    #text(size: 16pt, fill: gray.darken(50%), weight: "light")[
-      Unavailability of verified institutional datasets precluded training and validation.
-    ]
-  ]
+  1. #stress("Authenticity: ") Classify real and counterfeit banknotes.
+
+  2. #stress("Quality: ") Assess note quality such as torn, folded, and stained. 
+
+  #v(20pt)
 ]
+
+#focus-slide("Computer Vision Approach")
 
 #title-slide[Comparision of Machine Learning Vs. Computer Vision Techniques]
 
@@ -475,7 +425,7 @@
 
   #v(3em)
 
-  Denomination recognition was testing on the same test dataset containing 34 images. Both techniques were evaluated on the same hardware (AMD Ryzen 7435HS).
+  Denomination recognition was tested on a dataset containing 34 images. Both approaches were evaluated on the same hardware (AMD Ryzen 7435HS).
 
   #set text(size: 18pt)
   
@@ -488,7 +438,9 @@
       fill: (x, y) => if y == 0 { blue.darken(20%) } else if x == 0 { luma(245) },
       
       table.header(
-        [*Metric*], [*Machine Learning*], [*Computer Vision*],
+        text(fill: white)[*Metric*], 
+        text(fill: white)[*Machine Learning*], 
+        text(fill: white)[*Computer Vision*],
       ),
       
       [Accuracy], [88.24%], [*100.0%*],
@@ -509,7 +461,7 @@
   ][
     #stress("Computer Vision Analysis:") \
     - *Pros:* Perfect accuracy across all denominations. Highly robust to layout variations.
-    - *Cons:* Very high latency (~1.1s) due to the patch-processing pipeline overhead.
+    - *Cons:* Very high latency (~1.1s).
   ]
 
   #v(10pt)
@@ -521,82 +473,4 @@
   ]
 ]
 
-// A simple slide
-#slide[
-  - This is a simple `slide` with no title.
-  - #stress("Bold and coloured") text by using `#stress(text)`.
-  - Sample link: #link("typst.app").
-    - Link styling using `link-style`: `"color"`, `"underline"`, `"both"`
-  - Font selection using `font: "Fira Sans"`, `size: 21pt`.
-
-  #framed[This text has been written using `#framed(text)`. The background color of the box is customisable.]
-
-  #framed(title: "Frame with title")[This text has been written using `#framed(title:"Frame with title")[text]`.]
-]
-
-// Focus slide
-#focus-slide[
-  This is an auto-resized _focus slide_.
-]
-
-// Blank slide
-#blank-slide[
-  - This is a `#blank-slide`.
-
-  - Available #stress[themes]#footnote[Use them as *color* functions! e.g., `#reddy("your text")`]:
-
-  #framed(back-color: white)[
-    #bluey("bluey"), #reddy("reddy"), #greeny("greeny"), #yelly("yelly"), #purply("purply"), #dusky("dusky"), darky.
-  ]
-
-  ```typst
-  #show: typslides.with(
-    ratio: "16-9",
-    theme: "bluey",
-    ...
-  )
-  ```
-
-  - Or just use *your own theme color*:
-    - `theme: rgb("30500B")`
-]
-
-// Slide with title
-#slide(title: "Outlined slide", outlined: true)[
-  - Check out the *progress bar* at the bottom of the slide.
-
-    #h(1cm) `show-progress: true`
-
-  - Outline slides with `outlined: true`.
-
-  #grayed([This is a `#grayed` text. Useful for equations.])
-  #grayed($ P_t = alpha - 1 / (sqrt(x) + f(y)) $)
-
-
-]
-
-// Columns
-#slide(title: "Columns")[
-
-  #cols(columns: (2fr, 1fr, 2fr), gutter: 2em)[
-    #grayed[Columns can be included using `#cols[...][...]`]
-  ][
-    #grayed[And this is]
-  ][
-    #grayed[an example.]
-  ]
-
-  - Custom spacing: `#cols(columns: (2fr, 1fr, 2fr), gutter: 2em)[...]`
-
-  - Sample references: @typst, @typslides.
-    - Add a #stress[bibliography slide]...
-
-    1. `#let bib = bibliography("you_bibliography_file.bib")`
-    2. `#bibliography-slide(bib)`
-]
-
-
-
-// Bibliography
-#let bib = bibliography("bibliography.bib")
-#bibliography-slide(bib)
+#focus-slide("Thank You")
