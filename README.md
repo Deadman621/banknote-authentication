@@ -1,4 +1,4 @@
-# Bangladeshi Banknote Analysis & Authentication Framework
+# Banknote Analysis & Authentication Framework
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
@@ -12,11 +12,10 @@ An end-to-end modular deep-learning framework for automated analysis, pre-proces
 
 ## Key Features
 
-* **Multi-Task Vision Capabilities**:
+* **Multi-Task Vision Capabilities (Extensible)**:
   * **Denomination Recognition**: 9 Bangladeshi banknote values (2, 5, 10, 20, 50, 100, 200, 500, 1000 Taka).
   * **Authenticity Detection**: Binary classification for **Genuine** vs. **Counterfeit** notes.
-  * **Quality & Damage Assessment**: **Good** vs. **Damaged** condition evaluation.
-  * **Segmentation & Alignment**: Adaptive Canny edge detection, contour extraction, and perspective transformation.
+  * **Quality & Damage Assessment**: **Torn**, **Folded**, or **Stained** condition evaluation.
 * **Model Zoo**: Supports Custom CNN, ResNet-50, EfficientNet (B0/B3), MobileNet-V3, Vision Transformer (ViT), and Swin Transformer.
 * **Explainability (Grad-CAM)**: Heatmap visualization of decision features (watermarks, security threads, micro-printings).
 * **Interactive Streamlit Dashboard**: Web application for interactive prediction and visual inspection.
@@ -76,12 +75,11 @@ python scripts/dashboard.py
 ## Datasets & Resources
 
 1. **Denomination Recognition**:
-   * [Bangladeshi Banknote Dataset (Kaggle)](https://www.kaggle.com/datasets/rahnumatasnim1604103/bangladeshi-banknote-dataset/data)
+   * [A Diverse Image Dataset for Bangladeshi Currency Recognition](https://data.mendeley.com/datasets/3cv2sypkkh/1)
 2. **Authenticity Analysis**:
-   * [Bangladeshi Counterfeit Currency Image Dataset (Mendeley Data)](https://data.mendeley.com/datasets/gzzz5nrvbn/1)
-   * [JaalTaka Dataset (Mendeley Data)](https://data.mendeley.com/datasets/2m7wk5cy4c/2)
+   * Unavailable
 3. **Quality & Damage Assessment**:
-   * Custom / internal dataset repository under `data/raw/quality/`
+   * Unavailable
 
 ---
 
