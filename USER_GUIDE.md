@@ -1,6 +1,6 @@
-# Bangladeshi Banknote Analysis & Authentication Framework — Comprehensive User Guide
+# Banknote Analysis & Authentication Framework — Comprehensive User Guide
 
-Welcome to the comprehensive user guide for the **Bangladeshi Banknote Analysis & Authentication Framework**. This deep-learning framework provides end-to-end processing, computer vision preprocessing, classification, authenticity analysis, quality assessment, explainable AI (Grad-CAM), model evaluation, and an interactive Streamlit web dashboard.
+Welcome to the comprehensive user guide for the **Banknote Analysis & Authentication Framework**. This deep-learning framework provides end-to-end processing, computer vision preprocessing, classification, authenticity analysis, quality assessment, explainable AI (Grad-CAM), model evaluation, and an interactive Streamlit web dashboard.
 
 ---
 
@@ -30,9 +30,9 @@ The **Banknote Authentication System** is a modular PyTorch-based vision pipelin
 * **Multi-Task Vision Capabilities**:
   * **Denomination Recognition**: Identifies 9 Bangladeshi Taka bill values (2, 5, 10, 20, 50, 100, 200, 500, 1000 Taka).
   * **Authenticity Anomaly Detection**: Classifies currency notes as **Genuine** vs. **Counterfeit**.
-  * **Quality & Damage Assessment**: Categorizes banknote physical condition (**Good** vs. **Damaged**).
+  * **Quality & Damage Assessment**: Categorizes banknote physical condition (**Torn**, **Folded**, or **Stained**).
   * **Image Segmentation & Alignment**: Preprocesses raw image captures with adaptive edge/contour detection and perspective transformation.
-* **Diverse Model Zoo**: Supports Custom CNN, ResNet-50, EfficientNet (B0/B3), MobileNet-V3, Vision Transformer (ViT), and Swin Transformer.
+* **Diverse Model Zoo**: Supports Custom CNN, ResNet-50, EfficientNet (B0/B3), MobileNet-V3, Vision Transformer (ViT), and Swin Transformer (More can be Added).
 * **Explainability (Grad-CAM)**: Visualizes feature heatmaps to reveal exact visual cues (watermarks, security threads, micro-printings) driving model decisions.
 * **Interactive Streamlit Dashboard**: Provides web-based real-time image uploads, metric visualizations, probability distributions, and Grad-CAM overlays.
 * **Production-Grade Infrastructure**: Full type annotations (Pylance Standard), immutable dataclasses, decoupled trainer/checkpoint architecture, and automated test suite.
@@ -43,10 +43,9 @@ The **Banknote Authentication System** is a modular PyTorch-based vision pipelin
 
 | Module | Tasks | Target Classes | Recommended Datasets |
 | :--- | :--- | :--- | :--- |
-| **Denomination** | Banknote value classification | `2`, `5`, `10`, `20`, `50`, `100`, `200`, `500`, `1000` | [Bangladeshi Banknote Dataset](https://www.kaggle.com/datasets/rahnumatasnim1604103/bangladeshi-banknote-dataset/data) |
-| **Authenticity** | Genuine vs. Counterfeit detection | `Genuine`, `Counterfeit` | [Bangladeshi Counterfeit Currency Image Dataset](https://data.mendeley.com/datasets/gzzz5nrvbn/1) & [JaalTaka](https://data.mendeley.com/datasets/2m7wk5cy4c/2) |
-| **Quality** | Physical condition assessment | `Good`, `Damaged` | Custom quality / damaged currency dataset |
-| **Segmentation** | Contour extraction & perspective warp | Transformed single banknote ROI | Any raw photo containing a banknote on flat background |
+| **Denomination** | Banknote value classification | `2`, `5`, `10`, `20`, `50`, `100`, `200`, `500`, `1000` | [A Diverse Image Dataset for Bangladeshi Currency Recognition](https://data.mendeley.com/datasets/3cv2sypkkh/1) |
+| **Authenticity** | Genuine vs. Counterfeit detection | `Genuine`, `Counterfeit` | Unavailable |
+| **Quality** | Physical condition assessment | `Torn`, `Folded`, `Stained` | Unavailable |
 
 > [!NOTE]
 > Dataset images should be placed in `data/raw/<module_name>/` or indexed via metadata CSV files in `reports/`.
