@@ -300,30 +300,55 @@
   
   #align(center)[
     #table(
-      columns: (1.5fr, 1fr, 1fr, 1fr, 1fr),
+      columns: (1.8fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
       inset: 10pt,
       align: horizon + center,
       stroke: 0.5pt + luma(200),
+
       // Header row is blue, EfficientNet row is light green
-      fill: (x, y) => if y == 0 { blue.darken(20%) } else if y == 2 { green.lighten(90%) },
-      
-      // Header row with white text
+      fill: (x, y) =>
+        if y == 0 {
+          blue.darken(20%)
+        } else if y == 2 {
+          green.lighten(90%)
+        },
+
       table.header(
-        text(fill: white)[*Model Architecture*], 
-        text(fill: white)[*Accuracy*], 
-        text(fill: white)[*F1-Score*], 
-        text(fill: white)[*ROC-AUC*], 
-        text(fill: white)[*Loss*], 
+        text(fill: white)[*Model Architecture*],
+        text(fill: white)[*Accuracy*],
+        text(fill: white)[*Precision*],
+        text(fill: white)[*Recall*],
+        text(fill: white)[*F1-Score*],
+        text(fill: white)[*ROC-AUC*],
+        text(fill: white)[*Loss*],
       ),
-      
-      // Row 1: CNN
-      [Baseline CNN], [83.42%], [0.8162], [0.9829], [0.5157],
-      
-      // Row 2: EfficientNet (Best - Row 2 in index)
-      [*EfficientNet-B0*], [*99.90%*], [*0.9991*], [*0.9997*], [*0.0073*],
-      
-      // Row 3: MobileNet
-      [MobileNet-V3], [99.68%], [0.9966], [0.9997], [0.0210],
+
+      // Baseline CNN
+      [Baseline CNN],
+      [83.42%],
+      [0.8111],
+      [0.8237],
+      [0.8162],
+      [0.9830],
+      [0.5157],
+
+      // EfficientNet-B0 (Best)
+      [*EfficientNet-B0*],
+      [*99.90%*],
+      [*0.9990*],
+      [*0.9992*],
+      [*0.9991*],
+      [*0.9997*],
+      [*0.0074*],
+
+      // MobileNet-V3
+      [MobileNet-V3],
+      [99.68%],
+      [0.9963],
+      [0.9970],
+      [0.9966],
+      [0.9997],
+      [0.0210],
     )
   ]
 
