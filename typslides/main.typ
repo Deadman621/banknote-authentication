@@ -338,58 +338,49 @@
 ]
 
 #slide(title: "Robustness Analysis", outlined: true)[
-  #set text(size: 16pt)
+  // Smaller base size to fit all content on one slide
+  #set text(size: 13pt)
 
-  // Load the JSON results
   #let results = json("../tests/robustness/gradcam/results.json")
 
-  // Define a helper function to create each mini-card
   #let robustness_item(idx) = {
     let key = str(idx) + ".png"
     let data = results.at(key).denomination
     let conf = calc.round(data.confidence * 100, digits: 2)
     let is_correct = (data.label == "500")
-
-    // Determine color based on performance
     let status_color = if not is_correct { red } else if conf < 60 { orange } else { green.darken(20%) }
 
-    // The actual card content
-    block(stroke: 0.5pt + luma(200), radius: 6pt, inset: 8pt, fill: white, width: 100%)[
+    // Very tight block to save vertical height
+    block(stroke: 0.5pt + luma(220), radius: 3pt, inset: 4pt, fill: white, width: 100%)[
       #set align(center)
-      #text(size: 13pt, weight: "bold")[#if idx == 0 [Original (500)] else [Masked Test #idx]]
-
-      #v(4pt)
-      #grid(
-        columns: (1fr, 1fr),
-        gutter: 4pt,
-        image("../tests/robustness/images/" + str(idx) + ".png", width: 100%),
-        image("../tests/robustness/gradcam/" + str(idx) + ".png", width: 100%),
-      )
-
-      #v(4pt)
-      #text(size: 12pt, fill: status_color, weight: "bold")[
+      #text(size: 10pt, weight: "bold")[#if idx == 0 [Original (500)] else [Masked Test #idx]]
+      
+      #v(1pt)
+      #image("../tests/robustness/gradcam/" + str(idx) + ".png", width: 100%)
+      
+      // Pull the prediction text up closer to the image
+      #v(-3pt) 
+      #text(size: 9pt, fill: status_color, weight: "bold")[
         Pred: #data.label (#conf%)
       ]
     ]
   }
 
-  // Top Caption
-  #text(size: 18pt)[
-    The model demonstrates *high feature redundancy*. Even with primary markers masked (Tests 1-4), confidence remains high as the network shifts focus to secondary texture patterns, suggesting model can perform well on partial banknote images.
+  // Compact Caption
+  #text(size: 14pt)[
+    The model demonstrates *high feature redundancy*. Even with primary markers masked, confidence remains high as the network shifts focus to secondary patterns.
   ]
 
-  #v(5pt)
+  #v(2pt) // Minimal space after caption
 
-  // 3x2 Grid for the 6 test cases
+  // Tight 3x2 Grid
   #grid(
     columns: (1fr, 1fr, 1fr),
-    column-gutter: 12pt,
-    row-gutter: 12pt,
+    column-gutter: 6pt,
+    row-gutter: 6pt, // Reduced gutter to keep rows together
     robustness_item(0), robustness_item(1), robustness_item(2),
     robustness_item(3), robustness_item(4), robustness_item(5),
   )
-
-  #v(10pt)
 ]
 
 #slide(title: "Future Extensions", outlined: true)[
