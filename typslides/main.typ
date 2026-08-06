@@ -439,8 +439,252 @@
 
   #v(20pt)
 ]
-
+// ══════════════════════════════════════════════════════════════════
+//  PASTE THIS AFTER THE LAST LINE OF main.typ
+//  CV MODULE — Bangladeshi Currency Denomination Recognition
+// ══════════════════════════════════════════════════════════════════
 #focus-slide("Computer Vision Approach")
+
+// 1. OBJECTIVES
+
+#slide(title: "Project Objectives", outlined: true)[
+  #v(5pt)
+  - #stress[Build a *fully offline* denomination recognition system — no internet required.]
+  - #stress[Support all *8 circulated BDT denominations*: 5, 10, 20, 50, 100, 200, 500, 1000 Taka.]
+  - #stress[Achieve robust recognition across varied *lighting conditions, angles, and note quality*.]
+  - #stress[Handle *metallic-ink notes* (100 / 200 BDT) that defeat standard OCR using a dedicated fallback classifier.]
+  - #stress[Enable *batch processing* of multiple images with automated CSV reporting.]
+]
+
+// 2. SYSTEM PIPELINE
+
+
+#slide(title: "5-Stage Processing Pipeline", outlined: true)[
+  #let project_color = rgb("#1A365D")
+  #let accent_color  = rgb("#2B6CB0")
+  #let light_bg      = rgb("#F8FAFC")
+
+  #align(center)[
+    #block(fill: light_bg, stroke: 0.5pt + project_color, inset: 10pt, radius: 6pt, width: 100%)[
+
+      #grid(
+        columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr, auto, 1fr),
+        gutter: 0pt,
+        align: horizon,
+
+        block(fill: project_color, radius: 4pt, inset: 7pt, width: 100%)[
+          #set align(center)
+          #text(fill: white, weight: "bold", size: 8pt)[STAGE 1] #v(3pt)
+          #text(fill: white.lighten(30%), size: 7.5pt)[Note\ Detection]
+        ],
+        text(project_color, size: 12pt)[▶],
+
+        block(fill: accent_color, radius: 4pt, inset: 7pt, width: 100%)[
+          #set align(center)
+          #text(fill: white, weight: "bold", size: 8pt)[STAGE 2] #v(3pt)
+          #text(fill: white.lighten(30%), size: 7.5pt)[Perspective\ Correction]
+        ],
+        text(project_color, size: 12pt)[▶],
+
+        block(fill: project_color.lighten(20%), radius: 4pt, inset: 7pt, width: 100%)[
+          #set align(center)
+          #text(fill: white, weight: "bold", size: 8pt)[STAGE 3] #v(3pt)
+          #text(fill: white.lighten(30%), size: 7.5pt)[Patch\ Extraction]
+        ],
+        text(project_color, size: 12pt)[▶],
+
+        block(fill: accent_color.lighten(10%), radius: 4pt, inset: 7pt, width: 100%)[
+          #set align(center)
+          #text(fill: white, weight: "bold", size: 8pt)[STAGE 4] #v(3pt)
+          #text(fill: white.lighten(30%), size: 7.5pt)[OCR\ Processing]
+        ],
+        text(project_color, size: 12pt)[▶],
+
+        block(fill: rgb("#035bad"), radius: 4pt, inset: 7pt, width: 100%)[
+          #set align(center)
+          #text(fill: white, weight: "bold", size: 8pt)[STAGE 5] #v(3pt)
+          #text(fill: white.lighten(30%), size: 7.5pt)[Result\ Validation]
+        ],
+      )
+    ]
+  ]
+
+  #v(8pt)
+
+  // Pipeline images row
+  #align(center)[
+    #grid(
+      columns: (1fr, 1fr, 1fr, 1fr),
+      gutter: 8pt,
+
+      block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+        #image("01_resized.png", width: 100%)
+        #set align(center)
+        #text(size: 9pt, weight: "bold")[Input Image]
+      ],
+
+      block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+        #image("02_boundary.png", width: 100%)
+        #set align(center)
+        #text(size: 9pt, weight: "bold")[Note Detection]
+      ],
+
+      block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+        #image("03_aligned.png", width: 100%)
+        #set align(center)
+        #text(size: 9pt, weight: "bold")[Perspective Correction]
+      ],
+
+      block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+        #image("04_patch_3.png", width: 100%)
+        #set align(center)
+        #text(size: 9pt, weight: "bold")[Patch Extraction]
+      ],
+    )
+  ]
+
+  #v(8pt)
+  #framed(back-color: blue.lighten(95%))[
+    #set text(size: 14pt)
+    *3×3 grid* is applied to the corrected note. The patch containing the denomination numeral is extracted and fed into PaddleOCR across multiple versions (original, contrast-enhanced, thresholded) for maximum accuracy.
+  ]
+]
+
+// 3. CHALLENGES FACED
+
+#slide(title: "Challenge — Metallic Ink Glare (100 / 200 BDT)", outlined: true)[
+  #framed[
+    The denomination numerals on *100* and *200 Taka* notes are printed in *metallic ink*. Under light, this produces glare that causes OCR to misread or completely miss the numeral.
+  ]
+
+  #v(8pt)
+
+  #grid(
+    columns: (1fr, 1fr, 1fr, 1fr),
+    gutter: 8pt,
+
+    block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+      #image("05_contour_overlay_200bdt_2.png", width: 100%, height: 150pt, fit: "contain")
+      #set align(center)
+      #text(size: 9pt, weight: "bold")[Contour Overlay]
+      #text(size: 8pt, fill: gray)[\(digit region detected\)]
+    ],
+
+    block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+      #image("200bdt_2_patch3_01_clahe.png", width: 100%, height: 150pt, fit: "contain")
+      #set align(center)
+      #text(size: 9pt, weight: "bold")[CLAHE Enhancement]
+      #text(size: 8pt, fill: gray)[\(contrast boost\)]
+    ],
+
+    block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+      #image("200bdt_2_patch3_02_chan_diff.png", width: 100%, height: 150pt, fit: "contain")
+      #set align(center)
+      #text(size: 9pt, weight: "bold")[Channel Difference]
+      #text(size: 8pt, fill: gray)[\(isolates digit shape\)]
+    ],
+
+    block(stroke: 0.5pt + luma(200), radius: 4pt, inset: 6pt, width: 100%)[
+      #image("200bdt_2_patch3_contour_overlay.png", width: 100%, height: 150pt, fit: "contain")
+      #set align(center)
+      #text(size: 9pt, weight: "bold")[Final Prediction]
+      #text(size: 8pt, fill: gray)[\(200 BDT · 81%\)]
+    ],
+  )
+
+  #v(8pt)
+  #cols(columns: (1fr, 1fr), gutter: 2em)[
+    #stress("Why OCR Fails:") \
+    - Metallic ink reflects light → glare washes out digit edges
+    - Standard OCR cannot extract text reliably
+  ][
+    #stress("Fallback Strategy:") \
+    - Analyzes *background color* + *digit geometry*
+    - Correctly resolved *every* 100/200 BDT note in testing
+  ]
+]
+// 4. EVALUATION RESULTS
+
+#slide(title: "Evaluation Results", outlined: true)[
+  #set text(size: 18pt)
+
+  #align(center)[
+    #table(
+      columns: (1.5fr, 1fr),
+      inset: 10pt,
+      align: horizon + center,
+      fill: (x, y) => if y == 0 { blue.darken(20%) } else if calc.even(y) { luma(248) },
+      stroke: 0.5pt + luma(200),
+
+      table.header(
+        text(fill: white)[*Metric*],
+        text(fill: white)[*Value*],
+      ),
+
+      [Total notes tested],           [34],
+      [Correctly identified],         [*34*],
+      [Overall accuracy],             [*100%*],
+      [Avg. confidence (most notes)], [≥ 90%],
+      [Confidence (metallic-ink)],    [56 – 65%],
+      [Average processing time],      [1.66 s],
+      [Fastest note],                 [754 ms],
+      [Slowest note],                 [3 725 ms],
+    )
+  ]
+
+  #v(8pt)
+
+  #align(center)[
+    #table(
+      columns: (1fr, 1fr, 1fr),
+      inset: 9pt,
+      align: horizon + center,
+      fill: (x, y) =>
+        if y == 0 { blue.darken(20%) }
+        else if y == 5 or y == 6 { orange.lighten(80%) },
+      stroke: 0.5pt + luma(200),
+
+      table.header(
+        text(fill: white)[*Denomination*],
+        text(fill: white)[*Avg. Time (ms)*],
+        text(fill: white)[*Notes Tested*],
+      ),
+
+      [5 BDT],    [996],      [4],
+      [10 BDT],   [1 899],    [5],
+      [20 BDT],   [1 060],    [4],
+      [50 BDT],   [1 220],    [5],
+      [*100 BDT*],[*2 662*],  [3],
+      [*200 BDT*],[*2 685*],  [3],
+      [500 BDT],  [1 780],    [5],
+      [1000 BDT], [1 537],    [5],
+    )
+  ]
+
+  #v(6pt)
+  #framed(back-color: orange.lighten(90%))[
+    #set text(size: 14pt)
+    *100 / 200 BDT are ~2× slower* — expected overhead from the metallic-ink fallback classifier's extra preprocessing and shape-analysis steps.
+  ]
+]
+
+// ─────────────────────────────────────────────────────────────────
+// 5. FUTURE IMPROVEMENTS
+// ─────────────────────────────────────────────────────────────────
+
+
+#slide(title: "Future Improvements", outlined: true)[
+  #set text(size: 21pt)
+  #v(10pt)
+
+  1. #stress("Confidence-based patch voting: ") Use multiple denomination patches with voting instead of a single patch to improve robustness and reduce single-patch OCR errors.
+
+  2. #stress("Larger evaluation dataset: ") Test on a bigger, more diverse set of aged, worn, and low-quality notes to validate the 100% accuracy result at scale.
+
+  3. #stress("Cross-currency generalization: ") Evaluate how much of the pipeline transfers to other currencies with minimal changes.
+
+  #v(20pt)
+]
 
 #title-slide[Comparision of Machine Learning Vs. Computer Vision Techniques]
 
