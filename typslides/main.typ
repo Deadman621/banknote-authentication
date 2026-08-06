@@ -13,7 +13,7 @@
 // The front slide is the first slide of your presentation
 #front-slide(
   title: "Banknote AI",
-  subtitle: [An _end-to-end_ machine learning pipeline ],
+  subtitle: [Banknote Analysis using _Machine Learning_ and _Computer Vision_],
   authors: "Syed Affan Basit, Momina Rashid, Aleena Shakil",
   info: [#link("https://github.com/Deadman621/banknote-authentication")],
 )
