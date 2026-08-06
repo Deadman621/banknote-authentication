@@ -43,126 +43,91 @@
 ]
 
 #slide(title: "Architecture", outlined: true)[
-
   #let project_color = rgb("#1A365D")
   #let accent_color = rgb("#2B6CB0")
   #let success_color = rgb("#035bad")
   #let light_bg = rgb("#F8FAFC")
 
-  // --- TOP DIAGRAM ---
-  #align(center)[
-    #block(fill: light_bg, stroke: 0.5pt + project_color, inset: 12pt, radius: 6pt, width: 100%)[
-      #text(weight: "bold", fill: project_color, size: 1em)[PIPELINE ARCHITECTURE STACK]
+  // Ensure the whole block is centered and fills the space
+  #align(center + horizon)[
+    #block(
+      fill: light_bg, 
+      stroke: 2pt + project_color, 
+      inset: 15pt, 
+      radius: 8pt, 
+      width: 100%
+    )[
+      #text(weight: "bold", fill: project_color, size: 1.5em)[PIPELINE ARCHITECTURE STACK]
+      
+      #v(0.8em)
+
       #grid(
-        columns: (1fr, 2.5fr, 1fr),
-        gutter: 10pt,
+        columns: (1.1fr, 2.2fr, 1.1fr),
+        gutter: 12pt,
         align: horizon,
+        
+        // --- INPUT LAYER ---
         stack(
-          spacing: 5pt,
-          text(size: 7pt, weight: "bold", fill: gray)[INPUT LAYER],
-          rect(fill: white, stroke: 1pt + rgb("#BDC3C7"), radius: 3pt, inset: 6pt, width: 100%)[
-            #text(size: 7.5pt)[*Raw Imagery* \ Bangladeshi Taka \ (9 Denominations)]
+          spacing: 8pt,
+          text(size: 11pt, weight: "bold", fill: gray.darken(30%))[INPUT LAYER],
+          rect(fill: white, stroke: 1.5pt + rgb("#BDC3C7"), radius: 4pt, inset: 10pt, width: 100%)[
+            #set align(left)
+            #text(size: 12pt)[*Raw Imagery*] \
+            #text(size: 10.5pt)[Banknote Image]
           ],
-          rect(fill: white, stroke: 1pt + rgb("#BDC3C7"), radius: 3pt, inset: 6pt, width: 100%)[
-            #text(size: 7.5pt)[*Metadata* \ CSV Labels \ Class Weights]
+          rect(fill: white, stroke: 1.5pt + rgb("#BDC3C7"), radius: 4pt, inset: 10pt, width: 100%)[
+            #set align(left)
+            #text(size: 12pt)[*Configuration*] \
+            #text(size: 10.5pt)[YAML Files]
           ],
         ),
+
+        // --- CORE REPOSITORY LAYERS ---
         stack(
-          spacing: 5pt,
-          text(size: 7pt, weight: "bold", fill: project_color)[CORE REPOSITORY LAYERS (SRC/)],
-          rect(fill: project_color, radius: 3pt, inset: 6pt, width: 100%)[
-            #text(fill: white, weight: "bold", size: 8pt)[DATA LAYER] \
-            #text(fill: white.lighten(40%), size: 7pt)[Albumentations • PyTorch Loaders • Normalization]
+          spacing: 8pt,
+          text(size: 11pt, weight: "bold", fill: project_color)[CORE REPOSITORY LAYERS (SRC/)],
+          rect(fill: project_color, radius: 4pt, inset: 10pt, width: 100%)[
+            #text(fill: white, weight: "bold", size: 13pt)[DATA LAYER] \
+            #text(fill: white.lighten(60%), size: 10.5pt)[Albumentations • PyTorch Loaders • Preprocessing]
           ],
-          rect(fill: accent_color, radius: 3pt, inset: 6pt, width: 100%)[
-            #text(fill: white, weight: "bold", size: 8pt)[MODEL REGISTRY] \
-            #text(fill: white.lighten(40%), size: 7pt)[EfficientNet • MobileNetV3 • Swin Transformer]
+          rect(fill: accent_color, radius: 4pt, inset: 10pt, width: 100%)[
+            #text(fill: white, weight: "bold", size: 13pt)[MODEL REGISTRY] \
+            #text(fill: white.lighten(60%), size: 10.5pt)[EfficientNet • MobileNetV3 • Swin Transformer]
           ],
-          rect(fill: project_color.lighten(30%), radius: 3pt, inset: 6pt, width: 100%)[
-            #text(fill: white, weight: "bold", size: 8pt)[EXECUTION ENGINE] \
-            #text(fill: white.lighten(40%), size: 7pt)[Training (AMP) • Metrics • Checkpointing]
+          rect(fill: project_color.lighten(30%), radius: 4pt, inset: 10pt, width: 100%)[
+            #text(fill: white, weight: "bold", size: 13pt)[EXECUTION ENGINE] \
+            #text(fill: white.lighten(60%), size: 10.5pt)[Training (AMP) • Metrics • Checkpointing]
           ],
         ),
+
+        // --- APPLICATION ENGINES ---
         stack(
-          spacing: 5pt,
-          text(size: 7pt, weight: "bold", fill: success_color)[APPLICATION ENGINES],
-          rect(fill: success_color.lighten(90%), stroke: success_color, radius: 3pt, inset: 5pt, width: 100%)[
-            #text(size: 7.5pt, weight: "bold")[Inference Engine]
+          spacing: 8pt,
+          text(size: 11pt, weight: "bold", fill: success_color)[APPLICATION ENGINES],
+          rect(fill: success_color.lighten(92%), stroke: 1.5pt + success_color, radius: 4pt, inset: 10pt, width: 100%)[
+            #text(size: 12pt, weight: "bold")[Inference Engine]
           ],
-          rect(fill: success_color.lighten(90%), stroke: success_color, radius: 3pt, inset: 5pt, width: 100%)[
-            #text(size: 7.5pt, weight: "bold")[XAI (Grad-CAM)]
+          rect(fill: success_color.lighten(92%), stroke: 1.5pt + success_color, radius: 4pt, inset: 10pt, width: 100%)[
+            #text(size: 12pt, weight: "bold")[XAI (Grad-CAM)]
           ],
-          rect(fill: success_color.lighten(90%), stroke: success_color, radius: 3pt, inset: 5pt, width: 100%)[
-            #text(size: 7.5pt, weight: "bold")[CLI / API]
+          rect(fill: success_color.lighten(92%), stroke: 1.5pt + success_color, radius: 4pt, inset: 10pt, width: 100%)[
+            #text(size: 12pt, weight: "bold")[CLI / API]
           ],
         ),
       )
-      #v(0.5em)
+
+      #v(1em)
+
+      // --- FOOTER BAR ---
       #rect(
-        fill: project_color.lighten(95%),
-        stroke: (dash: "dashed", paint: project_color),
-        radius: 3pt,
+        fill: project_color.lighten(96%),
+        stroke: (dash: "dashed", paint: project_color, thickness: 1.5pt),
+        radius: 4pt,
         width: 100%,
-        inset: 6pt,
+        inset: 12pt,
       )[
-        #text(size: 8pt, weight: "bold")[DEPLOYMENT INTERFACE: Streamlit Interactive Dashboard]
+        #text(size: 13pt, weight: "bold")[DEPLOYMENT INTERFACE: Streamlit Interactive Dashboard]
       ]
-    ]
-  ]
-
-  // --- BOTTOM DIAGRAM (Aligned) ---
-  #align(center)[
-    #block(fill: light_bg, stroke: 0.5pt + project_color, inset: 12pt, radius: 4pt, width: 100%)[
-      #text(weight: "bold", fill: project_color, size: 1em)[DASHBOARD WORKFLOW]
-      #grid(
-        columns: (1fr, 2.5fr, 1fr),
-        // Exactly matching the top grid
-        gutter: 10pt,
-        // Exactly matching the top gutter
-        align: horizon,
-
-        // Col 1: Step 1 + Arrow
-        grid(
-          columns: (1fr, auto),
-          gutter: 10pt,
-          align: horizon,
-          stack(
-            spacing: 4pt,
-            rect(fill: gray.lighten(90%), inset: 5pt, radius: 20pt)[#text(font: "Noto Color Emoji")[📷]],
-            text(size: 7pt, weight: "bold")[Step 1: Upload],
-          ),
-          text(project_color, size: 10pt)[▶],
-        ),
-
-        // Col 2: ANALYSIS BOX (Matches "Core Repository Layers" width)
-        rect(stroke: 0.5pt + accent_color, radius: 3pt, inset: 6pt, width: 100%)[
-          #stack(
-            dir: ttb,
-            spacing: 6pt,
-            text(size: 7pt, weight: "bold", fill: accent_color)[STEP 2-4: SIMULTANEOUS AI ANALYSIS (Multi-Task)],
-            grid(
-              columns: (1fr, 1fr, 1fr),
-              gutter: 5pt,
-              rect(fill: accent_color.lighten(90%), inset: 4pt)[#text(size: 6.5pt)[*Denomination* \ 10, 50, 1000...]],
-              rect(fill: accent_color.lighten(90%), inset: 4pt)[#text(size: 6.5pt)[*Authenticity* \ Genuine / Fake]],
-              rect(fill: accent_color.lighten(90%), inset: 4pt)[#text(size: 6.5pt)[*Fitness* \ Clean / Torn]],
-            ),
-          )
-        ],
-
-        // Col 3: Arrow + Step 5
-        grid(
-          columns: (auto, 1fr),
-          gutter: 10pt,
-          align: horizon,
-          text(project_color, size: 10pt)[▶],
-          stack(
-            spacing: 4pt,
-            rect(fill: project_color, inset: 6pt, radius: 3pt)[#text(white, size: 7pt, weight: "bold")[ANALYTICS]],
-            text(size: 7pt, weight: "bold")[Step 5: Reporting],
-          ),
-        ),
-      )
     ]
   ]
 ]
